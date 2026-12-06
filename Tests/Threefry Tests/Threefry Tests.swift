@@ -32,8 +32,8 @@ extension `Threefry Tests`.`Threefry block contracts` {
     func `Distinct counters under one key give distinct blocks`() {
         let key = Threefry.Key(0x0123_4567_89ab_cdef, 0xfedc_ba98_7654_3210)
         var seen = Set<Threefry.Block>()
-        (0..<64 as Range<UInt64>).forEach { first in
-            (0..<64 as Range<UInt64>).forEach { second in
+        for first in (0..<64 as Range<UInt64>) {
+            for second in (0..<64 as Range<UInt64>) {
                 seen.insert(Threefry.block(key: key, counter: .init(first, second)))
             }
         }
@@ -54,7 +54,7 @@ extension `Threefry Tests`.`Threefry block contracts` {
     func `A block reads as sixteen bytes with each word little-endian`() {
         let block = Threefry.Block(0x0807_0605_0403_0201, 0x100f_0e0d_0c0b_0a09)
         #expect(block.bytes.count == 16)
-        block.bytes.indices.forEach { offset in
+        for offset in block.bytes.indices {
             #expect(block.bytes[offset] == UInt8(offset + 1))
         }
     }
@@ -75,9 +75,9 @@ extension `Threefry Tests` {
         func `The byte stream is the blocks at successive indices of the stream`() {
             var generator = Threefry.Generator(key: key, stream: 7)
             let stream = bytes(48, from: &generator)
-            (0..<3).forEach { index in
+            for index in (0..<3) {
                 let block = Threefry.block(key: key, counter: .init(UInt64(index), 7))
-                (0..<16).forEach { offset in
+                for offset in (0..<16) {
                     #expect(stream[index * 16 + offset] == block.bytes[offset])
                 }
             }
@@ -108,9 +108,9 @@ extension `Threefry Tests` {
 
             var words = Threefry.Generator(key: key)
             _ = words.byte()
-            (0..<4).forEach { word in
+            for word in (0..<4) {
                 var value: UInt64 = 0
-                (0..<8).forEach { position in
+                for position in (0..<8) {
                     value |= UInt64(expected[1 + word * 8 + position]) << UInt64(position * 8)
                 }
                 #expect(words.next() == value)
@@ -198,12 +198,12 @@ extension `Threefry Tests`.`Threefry generator contracts` {
     func `A 64-bit value from any offset is the next eight bytes`() {
         var reference = Threefry.Generator(key: key, stream: 2)
         let expected = bytes(64, from: &reference)
-        (0..<16).forEach { start in
+        for start in (0..<16) {
             var generator = Threefry.Generator(key: key, stream: 2)
             _ = bytes(start, from: &generator)
-            (0..<4).forEach { word in
+            for word in (0..<4) {
                 var value: UInt64 = 0
-                (0..<8).forEach { position in
+                for position in (0..<8) {
                     value |= UInt64(expected[start + word * 8 + position]) << UInt64(position * 8)
                 }
                 #expect(generator.next() == value)
@@ -303,7 +303,7 @@ extension `Threefry Tests` {
 
         @Test
         func `Draws two k and two k plus one are the words of one block`() {
-            (0..<5 as Range<UInt64>).forEach { pair in
+            for pair in (0..<5 as Range<UInt64>) {
                 let block = Threefry.block(key: draws.key, counter: .init(17, 3 << 32 + pair))
                 #expect(draws.block(at: pair) == block)
                 #expect(draws.unit(at: 2 * pair, as: Double.self) == Threefry.unit(of: block.first, as: Double.self))
@@ -313,7 +313,7 @@ extension `Threefry Tests` {
 
         @Test
         func `A pair is the two single draws it holds`() {
-            (0..<5 as Range<UInt64>).forEach { pair in
+            for pair in (0..<5 as Range<UInt64>) {
                 let double = draws.pair(at: pair, as: Double.self)
                 #expect(double.first == draws.unit(at: 2 * pair, as: Double.self))
                 #expect(double.second == draws.unit(at: 2 * pair + 1, as: Double.self))
@@ -346,7 +346,7 @@ extension `Threefry Tests` {
 
         @Test
         func `The draws of an item are the generator layout with the item as index`() {
-            (0..<3 as Range<UInt64>).forEach { pair in
+            for pair in (0..<3 as Range<UInt64>) {
                 var generator = Threefry.Generator(key: draws.key, stream: 3 << 32 + pair, index: 17)
                 let pairs = draws.pair(at: pair, as: Double.self)
                 #expect(pairs.first == generator.unit(as: Double.self))
