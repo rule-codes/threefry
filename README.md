@@ -1,6 +1,6 @@
 # threefry
 
-Use this package when you need random bits that are the same for the same seed on every machine, and that you can ask for in any order: the value for a seed, a stream and an index, with no earlier value computed first. Start from `Threefry.block(key:counter:)`, the pure function; from `Threefry.Generator`, which reads the same blocks in order and conforms to `Random.Generator` from swift-random and to the standard library's `RandomNumberGenerator`; or from `Threefry.Draws`, unit draws addressed by an item, a stream and an index. It is Threefry-2x64-20 of Salmon, Moraes, Dror and Shaw (*Parallel random numbers: as easy as 1, 2, 3*, SC'11). It is not a cryptographic generator: for secrets, use a platform source that conforms to `Random.Generator`.
+Use this package when you need random bits that are the same for the same seed on every machine, and that you can ask for in any order: the value for a seed, a stream and an index, with no earlier value computed first. Start from `Threefry.block(key:counter:)`, the pure function; from `Threefry.Generator`, which reads the same blocks in order and conforms to `Random.Generator` from random and to the standard library's `RandomNumberGenerator`; or from `Threefry.Draws`, unit draws addressed by an item, a stream and an index. It is Threefry-2x64-20 of Salmon, Moraes, Dror and Shaw (*Parallel random numbers: as easy as 1, 2, 3*, SC'11). It is not a cryptographic generator: for secrets, use a platform source that conforms to `Random.Generator`.
 
 ## Laws
 
