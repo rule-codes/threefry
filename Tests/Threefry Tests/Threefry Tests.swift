@@ -1,3 +1,4 @@
+import Random_Test_Support
 import Testing
 import Threefry
 
@@ -67,7 +68,11 @@ extension `Threefry Tests` {
 
         private func bytes(_ count: Int, from generator: inout Threefry.Generator) -> [UInt8] {
             var result = [UInt8](repeating: 0, count: count)
-            result.withUnsafeMutableBytes { buffer in unsafe generator.fill(buffer) }
+            do {
+                var span = result.mutableSpan
+                var buffer = span.mutableBytes
+                generator.fill(&buffer)
+            }
             return result
         }
 
@@ -153,10 +158,20 @@ extension `Threefry Tests` {
         }
 
         @Test
+        func `The generator keeps the laws of Random.Generator`() throws {
+            #expect(try Random.Laws.stream(Threefry.Generator(key: key)))
+            #expect(try Random.Laws.fresh(Threefry.Generator(key: key)))
+        }
+
+        @Test
         func `The generator serves as a random source and as a standard generator`() throws {
             var source: any Random.Generator = Threefry.Generator(key: key)
             var buffer = [UInt8](repeating: 0, count: 8)
-            try buffer.withUnsafeMutableBytes { bytes in unsafe try source.fill(bytes) }
+            do {
+                var span = buffer.mutableSpan
+                var bytes = span.mutableBytes
+                try source.fill(&bytes)
+            }
             var reference = Threefry.Generator(key: key)
             #expect(buffer == bytes(8, from: &reference))
 

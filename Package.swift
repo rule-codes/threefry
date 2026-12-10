@@ -18,7 +18,8 @@ let package = Package(
         .testTarget(
             name: "Threefry Tests",
             dependencies: [
-                .target(name: "Threefry")
+                .target(name: "Threefry"),
+                .product(name: "Random Test Support", package: "random"),
             ]
         ),
     ],
