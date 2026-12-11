@@ -384,3 +384,56 @@ extension `Threefry Tests` {
         }
     }
 }
+
+extension `Threefry Tests`.`Threefry generator contracts` {
+    @Test
+    func `Sequential reads move on one block for every sixteen bytes, however they are split`() {
+        var generator = Threefry.Generator(key: key, stream: 6)
+        #expect(generator.index == 0)
+        #expect(generator.offset == 0)
+        _ = generator.byte()
+        _ = generator.next()
+        _ = bytes(7, from: &generator)
+        #expect(generator.index == 1)
+        #expect(generator.offset == 0)
+        _ = bytes(20, from: &generator)
+        _ = generator.next()
+        _ = generator.byte()
+        _ = generator.byte()
+        _ = bytes(1, from: &generator)
+        #expect(generator.index == 2)
+        #expect(generator.offset == 15)
+        var fresh = Threefry.Generator(key: key, stream: 6, index: 2)
+        _ = bytes(15, from: &fresh)
+        #expect(generator == fresh)
+    }
+
+    @Test
+    func `Reading a block by its index leaves the generator where it was`() {
+        var generator = Threefry.Generator(key: key, stream: 8)
+        _ = bytes(21, from: &generator)
+        let before = generator
+        #expect(generator.block(at: 40) == Threefry.block(key: key, counter: .init(40, 8)))
+        #expect(generator.block(at: 0) == Threefry.block(key: key, counter: .init(0, 8)))
+        #expect(generator == before)
+        var reference = before
+        #expect(bytes(16, from: &generator) == bytes(16, from: &reference))
+    }
+
+    @Test
+    func `Generators are equal exactly when key, stream and position are, and equal ones give the same bytes`() {
+        var first = Threefry.Generator(key: key, stream: 1, index: 4)
+        var second = Threefry.Generator(key: key, stream: 1, index: 4)
+        #expect(first == second)
+        #expect(first.hashValue == second.hashValue)
+        #expect(first != Threefry.Generator(key: .init(key.first ^ 1, key.second), stream: 1, index: 4))
+        #expect(first != Threefry.Generator(key: key, stream: 2, index: 4))
+        #expect(first != Threefry.Generator(key: key, stream: 1, index: 5))
+        var moved = first
+        _ = moved.byte()
+        #expect(moved != first)
+        #expect(bytes(40, from: &first) == bytes(40, from: &second))
+        #expect(first == second)
+        #expect(first.hashValue == second.hashValue)
+    }
+}
