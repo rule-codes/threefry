@@ -1,4 +1,4 @@
-@frozen public enum Threefry {}
+public enum Threefry {}
 
 extension Threefry {
 

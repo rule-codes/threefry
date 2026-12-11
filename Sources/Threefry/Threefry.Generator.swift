@@ -1,6 +1,7 @@
 extension Threefry {
 
-    @frozen public struct Generator: Sendable {
+    // UNFROZEN: its private cache of the current block may change
+    public struct Generator: Sendable {
         public let key: Key
 
         public let stream: UInt64
