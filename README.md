@@ -4,6 +4,13 @@ Use this package when you need random bits that are the same for the same seed o
 
 Class: atom.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/threefry", branch: "main")`
+- `.product(name: "Threefry", package: "threefry")`
+
 ## Products
 
 - `Threefry` (library)
