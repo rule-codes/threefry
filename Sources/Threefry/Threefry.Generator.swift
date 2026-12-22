@@ -1,7 +1,7 @@
 extension Threefry {
 
     // UNFROZEN: its private cache of the current block may change
-    public struct Generator: Sendable {
+    public struct Generator {
         public let key: Key
 
         public let stream: UInt64
@@ -51,7 +51,7 @@ extension Threefry.Generator {
     }
 
     public mutating func index(below count: UInt64) -> UInt64 {
-        precondition(count > 0, "Upper bound must be positive")
+        precondition(count > 0)
         return Swift.min(count - 1, UInt64(unit(as: Double.self) * Double(count)))
     }
 

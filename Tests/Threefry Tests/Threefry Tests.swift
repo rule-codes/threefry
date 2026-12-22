@@ -437,3 +437,30 @@ extension `Threefry Tests`.`Threefry generator contracts` {
         #expect(first.hashValue == second.hashValue)
     }
 }
+
+extension `Threefry Tests`.`Threefry generator contracts` {
+    @Test
+    func `A value in a range, an index below a count and a chance each read one unit draw`() {
+        var units = Threefry.Generator(key: key, stream: 8)
+        var values = units
+        var indices = units
+        var chances = units
+        for _ in (0..<64) {
+            let unit = units.unit(as: Double.self)
+            #expect(values.value(in: -2.0...6.0) == -2 + 8 * unit)
+            #expect(indices.index(below: 10) == UInt64(unit * 10))
+            #expect(chances.occurs(probability: 0.25) == (unit < 0.25))
+        }
+        #expect(values == units && indices == units && chances == units)
+        #expect(indices.index(below: 1) == 0)
+        let (never, always) = (chances.occurs(probability: 0.0), chances.occurs(probability: 1.0))
+        #expect(!never && always)
+    }
+}
+
+extension `Threefry Tests`.`Threefry derived keys` {
+    @Test
+    func `a key made from one seed holds it in its first word, and its second word stays as it was`() {
+        #expect(Threefry.Key(seed: 7) == Threefry.Key(7, 0x5EED))
+    }
+}

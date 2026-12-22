@@ -1,6 +1,6 @@
 extension Threefry {
 
-    @frozen public struct Draws: Hashable, Sendable {
+    @frozen public struct Draws: Hashable {
         public let key: Key
 
         public let item: UInt64
