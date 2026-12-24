@@ -31,4 +31,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Threefry.Block` (struct)
 - `Threefry.Draws` (struct)
 - `Threefry.Generator` (struct)
+- `Threefry.Jitter` (struct)
+- `Threefry.Jitter.Iterator` (struct)
 - `Threefry.Key` (struct)
