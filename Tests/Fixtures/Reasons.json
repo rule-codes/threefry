@@ -1,0 +1,23 @@
+[
+  {
+    "place": "Sources/Threefry/Threefry.Generator.swift fill unseen",
+    "digest": "1fb870b79af8ef8c-00190ec23c3b8389",
+    "claim": "safe",
+    "reason": "the condition of the if in this function asks bytes.byteCount &- position >= 8, and position starts at 0 and only grows, so position + 8 is at most the byte count. storeBytes needs no alignment.",
+    "writer": 9897
+  },
+  {
+    "place": "Sources/Threefry/Threefry.Generator.swift fill unseen",
+    "digest": "9d4b4dda5bc738bb-00190ec23c3b8389",
+    "claim": "safe",
+    "reason": "the condition of the while in this function asks position < bytes.byteCount, and position starts at 0 and only grows, so the one byte lies inside the span.",
+    "writer": 9897
+  },
+  {
+    "place": "Sources/Threefry/Threefry.Generator.swift Threefry.Generator.fill comparison",
+    "digest": "297c6935f44717c3",
+    "claim": "unnoticeable",
+    "reason": "The condition only chooses how the same bytes are read: next() gives the next eight bytes of the stream from any offset, and byte() gives them one at a time. Eight at a time from a word's start is the faster way, so a change of it changes the speed and no byte.",
+    "writer": 9897
+  }
+]

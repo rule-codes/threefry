@@ -467,6 +467,10 @@ extension `Threefry Tests`.`Threefry derived keys` {
 }
 
 extension `Threefry Tests` {
+    fileprivate static func spread(_ numerator: Int, _ denominator: Int) throws(Threefry.Jitter.Spread.Error) -> Threefry.Jitter.Spread {
+        try Threefry.Jitter.Spread(ratio(numerator, denominator))
+    }
+
     fileprivate static func ratio(_ numerator: Int, _ denominator: Int) -> Rational {
         do throws(Rational.Error) {
             return try Rational(numerator: numerator, denominator: denominator)
@@ -482,18 +486,18 @@ extension `Threefry Tests` {
         fileprivate static let key = Threefry.Key(0x0123_4567_89AB_CDEF, 0xFEDC_BA98_7654_3210)
 
         @Test
-        func `A key's weights are pinned: one plus the spread times the draw in 1024ths from minus to plus one`() {
-            let jitter = Threefry.Jitter(key: Self.key, spread: `Threefry Tests`.ratio(1, 2))
+        func `A key's weights are pinned: one plus the spread times the draw in 1024ths from minus to plus one`() throws {
+            let jitter = Threefry.Jitter(key: Self.key, spread: try `Threefry Tests`.spread(1, 2))
             let expected: [(Int, Int)] = [(711, 1024), (1125, 1024), (453, 512), (35, 32), (599, 512), (747, 1024), (617, 1024)]
             #expect((0...6).allSatisfy { jitter.weight(at: UInt64($0)) == `Threefry Tests`.ratio(expected[$0].0, expected[$0].1) })
             #expect(Array(jitter.prefix(4)) == (1...4).map { jitter.weight(at: UInt64($0)) })
         }
 
         @Test
-        func `A weight takes the keyed unit draw down to a multiple of 1/1024, on its own stream`() {
+        func `A weight takes the keyed unit draw down to a multiple of 1/1024, on its own stream`() throws {
             for stream in [UInt64(0), 3] {
                 let spread = `Threefry Tests`.ratio(3, 4)
-                let jitter = Threefry.Jitter(key: Self.key, spread: spread, stream: stream)
+                let jitter = Threefry.Jitter(key: Self.key, spread: try Threefry.Jitter.Spread(spread), stream: stream)
                 #expect(
                     (UInt64(0)..<256).allSatisfy { index in
                         let drawn = Threefry.unit(key: Self.key, stream: stream, index: index, as: Double.self)
@@ -502,17 +506,59 @@ extension `Threefry Tests` {
                     }
                 )
             }
-            let other = Threefry.Jitter(key: Self.key, spread: `Threefry Tests`.ratio(1, 2), stream: 1)
-            #expect((1...8).map { other.weight(at: UInt64($0)) } != (1...8).map { Threefry.Jitter(key: Self.key, spread: `Threefry Tests`.ratio(1, 2)).weight(at: UInt64($0)) })
+            let other = Threefry.Jitter(key: Self.key, spread: try `Threefry Tests`.spread(1, 2), stream: 1)
+            let first = Threefry.Jitter(key: Self.key, spread: try `Threefry Tests`.spread(1, 2))
+            #expect((1...8).map { other.weight(at: UInt64($0)) } != (1...8).map { first.weight(at: UInt64($0)) })
         }
 
         @Test
-        func `Weights stay within the spread of one, and no spread is equal weights`() {
+        func `Weights stay within the spread of one, and no spread is equal weights`() throws {
             let spread = `Threefry Tests`.ratio(2, 5)
-            let jitter = Threefry.Jitter(key: Threefry.Key(7, 9), spread: spread)
+            let jitter = Threefry.Jitter(key: Threefry.Key(7, 9), spread: try Threefry.Jitter.Spread(spread))
             #expect(jitter.prefix(500).allSatisfy { $0 >= 1 - spread && $0 < 1 + spread })
-            #expect(Threefry.Jitter(key: Threefry.Key(7, 9), spread: 0).prefix(50).allSatisfy { $0 == 1 })
-            #expect(Threefry.Jitter(key: Threefry.Key(7, 9), spread: 1).prefix(500).allSatisfy { $0 >= 0 })
+            let (none, full) = (try Threefry.Jitter.Spread(0), try Threefry.Jitter.Spread(1))
+            #expect(Threefry.Jitter(key: Threefry.Key(7, 9), spread: none).prefix(50).allSatisfy { $0 == 1 })
+            #expect(Threefry.Jitter(key: Threefry.Key(7, 9), spread: full).prefix(500).allSatisfy { $0 >= 0 })
+        }
+
+        @Test
+        func `A spread outside zero to one is refused, and its bounds are taken`() throws {
+            #expect(try Threefry.Jitter.Spread(0).share == 0)
+            #expect(try Threefry.Jitter.Spread(1).share == 1)
+            for share in [`Threefry Tests`.ratio(-1, 1024), `Threefry Tests`.ratio(1025, 1024)] {
+                #expect(throws: Threefry.Jitter.Spread.Error.outside(share)) { try Threefry.Jitter.Spread(share) }
+            }
+        }
+    }
+}
+
+extension `Threefry Tests`.`Threefry generator contracts` {
+    @Test
+    func `An index below a count is the word's exact share of the count, and there is none below zero`() {
+        var words = Threefry.Generator(key: key, stream: 9)
+        var indices = words
+        for count in [1, 2, 3, 1 << 53 + 1, .max - 1, .max] as [UInt64] {
+            for _ in (0..<32) {
+                let index = indices.index(below: count)
+                #expect(index == UInt64((UInt128(words.next()) * UInt128(count)) >> 64))
+                #expect(index.map { $0 < count } == true)
+            }
+        }
+        let before = indices
+        #expect(indices.index(below: 0) == nil)
+        #expect(indices == before)
+    }
+}
+
+extension `Threefry Tests`.`Threefry keyed unit draws` {
+    @Test
+    func `A unit value takes as many top bits as its type holds exactly`() {
+        for word in [0, 1, 1 << 10, 1 << 11, 1 << 40, 1 << 53, 1 << 63, .max - 1, .max] as [UInt64] {
+            #expect(Threefry.unit(of: word, as: Double.self) == Double(sign: .plus, exponent: -53, significand: Double(word >> 11)))
+            #expect(Threefry.unit(of: word, as: Float.self) == Float(sign: .plus, exponent: -24, significand: Float(word >> 40)))
+            #if arch(x86_64) && !os(Windows)
+                #expect(Threefry.unit(of: word, as: Float80.self) == Float80(sign: .plus, exponent: -64, significand: Float80(word)))
+            #endif
         }
     }
 }

@@ -30,9 +30,9 @@ extension Threefry {
 
     @inlinable
     public static func unit<Value: BinaryFloatingPoint>(of word: UInt64, as _: Value.Type = Value.self) -> Value {
-        let bits = Swift.min(Value.significandBitCount + 1, UInt64.bitWidth)
-        let step = Value(sign: .plus, exponent: Value.Exponent(-bits), significand: 1)
-        return Value(word >> UInt64(UInt64.bitWidth - bits)) * step
+        let dropped = Swift.max(63 &- Value.significandBitCount, 0)
+        let half = Value((1 as UInt64) &<< (63 &- dropped))
+        return Value(word &>> dropped) * (1 / (half + half))
     }
 
     @inline(__always)

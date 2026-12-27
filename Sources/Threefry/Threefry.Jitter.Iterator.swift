@@ -12,7 +12,7 @@ extension Threefry.Jitter {
 extension Threefry.Jitter.Iterator {
 
     public mutating func next() -> Rational? {
-        defer { index += 1 }
+        defer { index &+= 1 }
         return jitter.weight(at: index)
     }
 }

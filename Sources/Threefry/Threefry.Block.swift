@@ -17,7 +17,7 @@ extension Threefry.Block {
     public var bytes: InlineArray<16, UInt8> {
         InlineArray { offset in
             let word = offset < 8 ? first : second
-            return UInt8(truncatingIfNeeded: word >> (UInt64(offset % 8) * 8))
+            return UInt8(truncatingIfNeeded: word &>> (offset &* 8))
         }
     }
 

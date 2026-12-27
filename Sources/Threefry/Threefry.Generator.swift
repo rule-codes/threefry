@@ -31,7 +31,7 @@ extension Threefry.Generator {
     public mutating func byte() -> UInt8 {
         let word = offset < 8 ? current.first : current.second
         let value = UInt8(truncatingIfNeeded: word &>> (UInt64(offset % 8) &* 8))
-        offset += 1
+        offset &+= 1
         if offset == 16 { advance() }
         return value
     }
@@ -50,9 +50,8 @@ extension Threefry.Generator {
         range.lowerBound + (range.upperBound - range.lowerBound) * unit(as: Value.self)
     }
 
-    public mutating func index(below count: UInt64) -> UInt64 {
-        precondition(count > 0)
-        return Swift.min(count - 1, UInt64(unit(as: Double.self) * Double(count)))
+    public mutating func index(below count: UInt64) -> UInt64? {
+        count == 0 ? nil : next().multipliedFullWidth(by: count).high
     }
 
     public mutating func occurs<Value: BinaryFloatingPoint>(probability: Value) -> Bool {
@@ -79,7 +78,7 @@ extension Threefry.Generator: Random.Generator {
     public mutating func fill(_ bytes: inout MutableRawSpan) {
         var position = 0
         while position < bytes.byteCount {
-            if offset % 8 == 0 && bytes.byteCount - position >= 8 {
+            if offset % 8 == 0 && bytes.byteCount &- position >= 8 {
                 bytes.storeBytes(of: next().littleEndian, toByteOffset: position, as: UInt64.self)
                 position += 8
             } else {
@@ -105,13 +104,13 @@ extension Threefry.Generator: Swift::RandomNumberGenerator {
 
         case 1..<8:
             let shift = UInt64(offset) &* 8
-            offset += 8
+            offset &+= 8
             return current.first &>> shift | current.second &<< (64 &- shift)
 
         default:
-            let shift = UInt64(offset - 8) &* 8
+            let shift = UInt64(offset &- 8) &* 8
             let low = current.second &>> shift
-            let resume = offset - 8
+            let resume = offset &- 8
             advance()
             offset = resume
             return low | current.first &<< (64 &- shift)
