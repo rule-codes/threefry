@@ -522,6 +522,11 @@ extension `Threefry Tests` {
         }
 
         @Test
+        func `The half spread is the spread of one half`() throws {
+            #expect(Threefry.Jitter.Spread.half == (try `Threefry Tests`.spread(1, 2)))
+        }
+
+        @Test
         func `A spread outside zero to one is refused, and its bounds are taken`() throws {
             #expect(try Threefry.Jitter.Spread(0).share == 0)
             #expect(try Threefry.Jitter.Spread(1).share == 1)

@@ -9,5 +9,13 @@ extension Threefry.Jitter {
             guard share >= .zero && share <= .one else { throw .outside(share) }
             self.share = share
         }
+
+        private init(within share: Rational) {
+            self.share = share
+        }
     }
+}
+
+extension Threefry.Jitter.Spread {
+    public static let half = Self(within: .half)
 }
