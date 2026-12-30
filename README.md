@@ -4,7 +4,7 @@ Use this package when you need random bits that are the same for the same seed o
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -37,4 +37,6 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Threefry.Generator` (struct)
 - `Threefry.Jitter` (struct)
 - `Threefry.Jitter.Iterator` (struct)
+- `Threefry.Jitter.Spread` (struct)
+- `Threefry.Jitter.Spread.Error` (enum)
 - `Threefry.Key` (struct)
